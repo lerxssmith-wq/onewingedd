@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaO7lUHUfdt_oztenOletQnBJnTVImFUx30X32mWR9uw&s=10.png">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>sico luvs u</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --max-width: min(94%, 900px); }
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body { min-height: 100vh; background: #000; color: #fff; font-family: 'Poppins', sans-serif; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        #intro { position: fixed; inset: 0; background: #000; z-index: 100; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease; cursor: pointer; }
+        #intro h2 { letter-spacing: 5px; animation: pulse 2.5s infinite; text-transform: lowercase; }
+        .container { width: var(--max-width); z-index: 10; display: none; flex-direction: column; align-items: center; animation: fadeIn 1s ease; }
+        .avatar-wrapper { position: relative; width: 150px; height: 150px; margin-bottom: 20px; }
+        .card-avatar { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.1); }
+        #avatarDecoration { position: absolute; width: 120%; height: 120%; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+        .card-info { text-align: center; }
+        .card-name { font-size: 2rem; font-weight: 700; }
+        .card-username { color: #aaa; font-size: 1rem; margin-bottom: 5px; }
+        .typing-text { height: 1.5rem; color: #888; font-size: 0.9rem; }
+        .status-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+        .hidden { display: none; }
+        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; transform: scale(1.05); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="intro">
+        <h2>[ click to enter ]</h2>
+    </div>
+
+    <div class="container" id="main-content">
+        <section id="profile">
+            <div class="avatar-wrapper">
+                <img class="card-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="avatar">
+                <img id="avatarDecoration" src="" class="hidden">
+            </div>
+            <div class="card-info">
+                <div class="card-name">Loading...</div>
+                <div class="card-username">@loading</div>
+                <div class="typing-text"></div>
+                <div class="card-status">
+                    <span id="status-dot" class="status-dot"></span>
+                    <span class="status-text">offline</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <audio id="bg-audio" loop>
+        <source src="https://files.catbox.moe/ujb923.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const MAIN_DISCORD_ID = "944216611454353439"; //   
+
+        const intro = document.getElementById('intro');
+        const content = document.getElementById('main-content');
+        const audio = document.getElementById('bg-audio');
+
+        async function fetchProfile() {
+            try {
+                const res = await fetch(`https://api.lanyard.rest/v1/users/${MAIN_DISCORD_ID}`);
+                const json = await res.json();
+                if (!json.success) return;
+
+                const { discord_user, discord_status } = json.data;
+                
+                document.querySelector('.card-name').textContent = discord_user.global_name || discord_user.username;
+                document.querySelector('.card-username').textContent = `@${discord_user.username}`;
+                document.querySelector('.card-avatar').src = `https://cdn.discordapp.com/avatars/${discord_user.id}/${discord_user.avatar}.png?size=256`;
+                
+                const statusColors = { online: "#43b581", idle: "#faa61a", dnd: "#f04747", offline: "#747f8d" };
+                document.getElementById('status-dot').style.background = statusColors[discord_status] || statusColors.offline;
+                document.querySelector('.status-text').textContent = discord_status;
+
+                const deco = document.getElementById('avatarDecoration');
+                if (discord_user.avatar_decoration_data) {
+                    deco.src = `https://cdn.discordapp.com/avatar-decoration-presets/${discord_user.avatar_decoration_data.asset}.png`;
+                    deco.classList.remove('hidden');
+                }
+            } catch (e) { console.error("API Error", e); }
+        }
+
+        intro.addEventListener('click', () => {
+            audio.play().catch(e => console.log("Audio muted"));
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                content.style.display = 'flex';
+                fetchProfile();
+                setInterval(fetchProfile, 30000); // Update every 30s
+            }, 800);
+        });
+    </script>
+</body>
+</html>
